@@ -1,0 +1,19 @@
+# Virtual environment
+.venv/
+# Python clutter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# OS fils
+
+.vscode
+.python-version
+notebooks_dev
+.idea
+.DS_Store
+output
+
+# Data
+/data
+data*
