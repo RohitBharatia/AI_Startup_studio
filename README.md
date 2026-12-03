@@ -59,3 +59,23 @@ uv lock --upgrade
 ## File management
 Data is not tracked and housed in data/
 Files are housed in src/ 
+
+# Collaboration:
+Remember to always use a branch to add your work
+This can be done by creating a branch on your local machine by running:
+```bash
+git checkout -b <branch_name>
+```
+or 
+```bash
+git switch -c <branch_name>
+```
+
+Then connect to remote :
+```bash
+git push -u origin <your_branch_name>
+```
+Or, once you have work to push, and you haven't connected to remote:
+```bash
+git push --set-upstream origin <your_branch_name>
+```
