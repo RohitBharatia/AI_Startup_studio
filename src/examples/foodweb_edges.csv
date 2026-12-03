@@ -1,0 +1,17 @@
+predator,prey,strength,type
+Rabbit,Grass,8,herbivory
+Deer,Grass,6,herbivory
+Deer,Shrubs,8,herbivory
+Mouse,Grass,5,herbivory
+Insects,Shrubs,6,herbivory
+Insects,Grass,4,herbivory
+Songbird,Insects,7,predation
+Fox,Rabbit,9,predation
+Fox,Mouse,8,predation
+Owl,Mouse,9,predation
+Owl,Songbird,3,predation
+Wolf,Deer,10,predation
+Wolf,Rabbit,3,predation
+Rabbit,Deer,2,competition
+Fox,Owl,2,competition
+Songbird,Shrubs,2,mutualism

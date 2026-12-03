@@ -1,0 +1,11 @@
+species,abundance,growth_rate,carrying_capacity,area,trophic_level
+Grass,800,0.8,1500,1,producer
+Shrubs,500,0.5,900,1,producer
+Insects,300,0.1,1000,1,herbivore
+Rabbit,150,-0.05,600,1,herbivore
+Deer,60,-0.05,300,1,herbivore
+Mouse,200,-0.05,700,1,herbivore
+Songbird,60,-0.05,300,1,carnivore
+Fox,20,-0.05,150,1,carnivore
+Owl,15,-0.05,100,1,carnivore
+Wolf,8,-0.04,60,1,carnivore
