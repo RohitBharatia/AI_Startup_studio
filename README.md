@@ -61,7 +61,13 @@ Data is not tracked and housed in data/
 Files are housed in src/ 
 
 # Collaboration:
-Remember to always use a branch to add your work
+## Pushing changes.
+To push changes, first ALWAYS RUN:
+```bash
+git pull --rebase
+```
+
+## Remember to always use a branch to add your work
 This can be done by creating a branch on your local machine by running:
 ```bash
 git checkout -b <branch_name>
