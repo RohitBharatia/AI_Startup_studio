@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ecograph – Explore</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#13283A}a:hover{color:#0B5E78}
+.e{stroke:rgba(19,40,58,0.3);stroke-width:1}.eh{stroke:#0B5E78;stroke-width:1.8}.el{stroke:rgba(142,42,23,0.6);stroke-width:1;stroke-dasharray:4 4}
+.pn{fill:url(#gP)}.pl{fill:url(#gQ);stroke:rgba(23,44,61,0.35);stroke-width:1}.dead{fill:none;stroke:#4A6276;stroke-width:1.5;stroke-dasharray:3 3}
+.rem{fill:rgba(178,58,34,0.15);stroke:#B23A22;stroke-width:2}.xm{stroke:#B23A22;stroke-width:2.5;stroke-linecap:round}
+.prot{fill:none;stroke:#0B5E78;stroke-width:3.5}.sug{fill:none;stroke:#13283A;stroke-width:1.5;stroke-dasharray:5 4}
+.t{font:11.5px 'IBM Plex Mono',monospace;fill:#13283A;text-transform:uppercase;letter-spacing:0.04em}.tb{font-weight:600}.tm{fill:#8E2A17;text-decoration:line-through}
+.seg{all:unset;box-sizing:border-box;cursor:pointer;padding:10px 12px;min-height:44px;border-radius:10px;border:1.5px solid rgba(19,40,58,0.18);background:#fff;display:flex;flex-direction:column;gap:2px}
+.seg.on{border-color:#0B5E78;background:rgba(255,255,255,0.62)}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;padding:0 16px;border-radius:10px;display:inline-flex;align-items:center;gap:8px;font:600 14px 'IBM Plex Sans',sans-serif}
+input[type=range]{width:100%;accent-color:#0B5E78}
+</style>
+</helmet>
+<div style="font-family: 'IBM Plex Sans', system-ui, sans-serif; color: #13283A; background: linear-gradient(115deg, #EDF2F5 0%, #C7D6E0 46%, #93ADC0 100%); min-height: 1100px">
+  <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 40px; border-bottom: 1px solid rgba(19,40,58,0.12)"><a href="Main.dc.html" style="font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 15px; letter-spacing: 0.42em; text-decoration: none">ECOGRAPH</a><nav style="display: flex; gap: 28px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.2em" aria-label="Main"><a href="Main.dc.html" style="text-decoration: none; padding: 12px 0">SETUP</a><a href="Game.dc.html" style="text-decoration: none; padding: 12px 0">BATTLE</a><a href="Tree.dc.html" style="text-decoration: none; padding: 12px 0">SEARCH TREE</a><a href="Result.dc.html" style="text-decoration: none; padding: 12px 0">RESULTS</a><a href="Explore.dc.html" style="text-decoration: none; padding: 12px 0; border-bottom: 1px solid #13283A">EXPLORE</a></nav><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.2em; color: #2F4659">DATA · WEB OF LIFE</span></header>
+
+  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 40px; background: rgba(255,255,255,0.55); border-bottom: 1px solid rgba(255,255,255,0.75)">
+    <button class="btn" style="background: #0B5E78; color: #fff" onClick="{{toggle}}"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="{{playIcon}}" fill="#fff"></path></svg>{{playLabel}}</button>
+    <button class="btn" style="border: 1.5px solid #13283A">Step</button>
+    <button class="btn" style="color: #0B5E78">Reset</button>
+    <span style="font-size: 14px; color: #2F4659">t = 71.8</span>
+    <span style="flex: 1"></span>
+    <span style="font-size: 14px; color: #2F4659">Try:</span>
+    <button class="btn" style="background: rgba(255,255,255,0.4)">Remove the busiest pollinator</button>
+    <button class="btn" style="background: rgba(255,255,255,0.4)">Isolate one plant</button>
+    <button class="btn" style="background: rgba(255,255,255,0.4)">Compare all models</button>
+  </div>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 24px; padding: 24px 40px 40px; max-width: 1360px; margin: 0 auto; box-sizing: border-box">
+    <section style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+      <div style="position: relative; background: rgba(255,255,255,0.36); border: 1px solid rgba(255,255,255,0.75); backdrop-filter: blur(14px); border-radius: 16px; padding: 16px 20px">
+        <div style="display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 13px; color: #2F4659; margin-bottom: 4px"><span>Circle size = population now</span><label style="display: inline-flex; align-items: center; gap: 6px"><input type="checkbox" checked="checked">Keep layout fixed</label></div>
+        <span aria-hidden="true" style="position: absolute; top: 10px; left: 10px; width: 22px; height: 22px; border-top: 2px solid #13283A; border-left: 2px solid #13283A"></span><span aria-hidden="true" style="position: absolute; top: 10px; right: 10px; width: 22px; height: 22px; border-top: 2px solid #13283A; border-right: 2px solid #13283A"></span><span aria-hidden="true" style="position: absolute; bottom: 10px; left: 10px; width: 22px; height: 22px; border-bottom: 2px solid #13283A; border-left: 2px solid #13283A"></span><span aria-hidden="true" style="position: absolute; bottom: 10px; right: 10px; width: 22px; height: 22px; border-bottom: 2px solid #13283A; border-right: 2px solid #13283A"></span><svg viewBox="0 0 700 780" width="100%" role="img" aria-label="Bipartite network: pollinators left, plants right" style="display:block;max-height:780px"><defs><radialGradient id="gP" cx="0.32" cy="0.28" r="0.75"><stop offset="0" stop-color="#FFFFFF"></stop><stop offset="0.18" stop-color="#A9BFCF"></stop><stop offset="0.6" stop-color="#3E5C74"></stop><stop offset="1" stop-color="#172C3D"></stop></radialGradient><radialGradient id="gQ" cx="0.32" cy="0.28" r="0.75"><stop offset="0" stop-color="#FFFFFF"></stop><stop offset="0.35" stop-color="#F1F6F9"></stop><stop offset="0.75" stop-color="#C3D4E0"></stop><stop offset="1" stop-color="#8EA7BA"></stop></radialGradient></defs><line class="e" x1="210" y1="70.0" x2="480" y2="303.9"></line><line class="e" x1="210" y1="70.0" x2="480" y2="110.1"></line><line class="e" x1="210" y1="70.0" x2="480" y2="368.5"></line><line class="e" x1="210" y1="70.0" x2="480" y2="88.6"></line><line class="e" x1="210" y1="70.0" x2="480" y2="390.0"></line><line class="e" x1="210" y1="70.0" x2="480" y2="131.6"></line><line class="e" x1="210" y1="70.0" x2="480" y2="411.5"></line><line class="e" x1="210" y1="70.0" x2="480" y2="153.2"></line><line class="e" x1="210" y1="70.0" x2="480" y2="325.4"></line><line class="e" x1="210" y1="70.0" x2="480" y2="346.9"></line><line class="e" x1="210" y1="70.0" x2="480" y2="67.1"></line><line class="e" x1="210" y1="70.0" x2="480" y2="45.5"></line><line class="e" x1="210" y1="70.0" x2="480" y2="24.0"></line><line class="e" x1="210" y1="70.0" x2="480" y2="433.1"></line><line class="e" x1="210" y1="161.4" x2="480" y2="303.9"></line><line class="e" x1="210" y1="161.4" x2="480" y2="368.5"></line><line class="e" x1="210" y1="161.4" x2="480" y2="217.8"></line><line class="e" x1="210" y1="161.4" x2="480" y2="260.8"></line><line class="e" x1="210" y1="161.4" x2="480" y2="174.7"></line><line class="e" x1="210" y1="161.4" x2="480" y2="282.4"></line><line class="e" x1="210" y1="161.4" x2="480" y2="196.2"></line><line class="e" x1="210" y1="161.4" x2="480" y2="239.3"></line><line class="e" x1="210" y1="252.9" x2="480" y2="110.1"></line><line class="e" x1="210" y1="252.9" x2="480" y2="88.6"></line><line class="e" x1="210" y1="252.9" x2="480" y2="390.0"></line><line class="e" x1="210" y1="252.9" x2="480" y2="131.6"></line><line class="e" x1="210" y1="252.9" x2="480" y2="153.2"></line><line class="e" x1="210" y1="252.9" x2="480" y2="454.6"></line><line class="e" x1="210" y1="252.9" x2="480" y2="476.1"></line><line class="e" x1="210" y1="344.3" x2="480" y2="303.9"></line><line class="e" x1="210" y1="344.3" x2="480" y2="325.4"></line><line class="e" x1="210" y1="344.3" x2="480" y2="346.9"></line><line class="e" x1="210" y1="344.3" x2="480" y2="519.2"></line><line class="e" x1="210" y1="344.3" x2="480" y2="497.6"></line><line class="e" x1="210" y1="344.3" x2="480" y2="540.7"></line><line class="e" x1="210" y1="435.7" x2="480" y2="368.5"></line><line class="e" x1="210" y1="435.7" x2="480" y2="411.5"></line><line class="e" x1="210" y1="435.7" x2="480" y2="390.0"></line><line class="e" x1="210" y1="435.7" x2="480" y2="583.8"></line><line class="e" x1="210" y1="435.7" x2="480" y2="433.1"></line><line class="e" x1="210" y1="527.1" x2="480" y2="583.8"></line><line class="e" x1="210" y1="527.1" x2="480" y2="648.4"></line><line class="e" x1="210" y1="527.1" x2="480" y2="562.2"></line><line class="e" x1="210" y1="527.1" x2="480" y2="669.9"></line><line class="e" x1="210" y1="527.1" x2="480" y2="605.3"></line><line class="e" x1="210" y1="527.1" x2="480" y2="540.7"></line><line class="e" x1="210" y1="527.1" x2="480" y2="626.8"></line><line class="e" x1="210" y1="618.6" x2="480" y2="648.4"></line><line class="e" x1="210" y1="618.6" x2="480" y2="626.8"></line><line class="e" x1="210" y1="618.6" x2="480" y2="691.4"></line><line class="e" x1="210" y1="618.6" x2="480" y2="712.9"></line><line class="e" x1="210" y1="618.6" x2="480" y2="605.3"></line><line class="e" x1="210" y1="710.0" x2="480" y2="691.4"></line><line class="e" x1="210" y1="710.0" x2="480" y2="712.9"></line><line class="e" x1="210" y1="710.0" x2="480" y2="734.5"></line><line class="e" x1="210" y1="710.0" x2="480" y2="756.0"></line><line class="e" x1="210" y1="710.0" x2="480" y2="669.9"></line><line class="e" x1="210" y1="710.0" x2="480" y2="583.8"></line><circle class="pn" cx="210" cy="70.0" r="22.0"></circle><text class="t" x="178.0" y="74.5" text-anchor="end">Amazilia rutila</text><circle class="pn" cx="210" cy="161.4" r="16.6"></circle><text class="t" x="183.4" y="165.9" text-anchor="end">Cynanthus latirostris</text><circle class="pn" cx="210" cy="252.9" r="14.2"></circle><text class="t" x="185.8" y="257.4" text-anchor="end">Chlorostilbon canivetii</text><circle class="pn" cx="210" cy="344.3" r="17.5"></circle><text class="t" x="182.5" y="348.8" text-anchor="end">Heliomaster constantii</text><circle class="pn" cx="210" cy="435.7" r="17.8"></circle><text class="t" x="182.2" y="440.2" text-anchor="end">Archilochus colubris</text><circle class="pn" cx="210" cy="527.1" r="9.9"></circle><text class="t" x="190.1" y="531.6" text-anchor="end">Eugenes fulgens</text><circle class="pn" cx="210" cy="618.6" r="9.2"></circle><text class="t" x="190.8" y="623.1" text-anchor="end">Lampornis clemenciae</text><circle class="pn" cx="210" cy="710.0" r="20.7"></circle><text class="t" x="179.3" y="714.5" text-anchor="end">Selasphorus platycercus</text><circle class="pl" cx="480" cy="24.0" r="10.4"></circle><text class="t" x="498.4" y="28.5">Calliandra houstoniana</text><circle class="pl" cx="480" cy="45.5" r="10.9"></circle><text class="t" x="498.9" y="50.0">Malvaviscus arboreus</text><circle class="pl" cx="480" cy="67.1" r="9.2"></circle><text class="t" x="497.2" y="71.6">Tillandsia dasyliriifolia</text><circle class="pl" cx="480" cy="88.6" r="8.8"></circle><text class="t" x="496.8" y="93.1">Combretum farinosum</text><circle class="pl" cx="480" cy="110.1" r="6.9"></circle><text class="t" x="494.9" y="114.6">Ipomoea bracteata</text><circle class="pl" cx="480" cy="131.6" r="8.8"></circle><text class="t" x="496.8" y="136.1">Opuntia excelsa</text><circle class="pl" cx="480" cy="153.2" r="6.2"></circle><text class="t" x="494.2" y="157.7">Psittacanthus calyculatus</text><circle class="pl" cx="480" cy="174.7" r="7.4"></circle><text class="t" x="495.4" y="179.2">Cordia seleriana</text><circle class="pl" cx="480" cy="196.2" r="11.9"></circle><text class="t" x="499.9" y="200.7">Ipomoea quamoclit</text><circle class="pl" cx="480" cy="217.8" r="11.1"></circle><text class="t" x="499.1" y="222.3">Justicia mexicana</text><circle class="pl" cx="480" cy="239.3" r="8.8"></circle><text class="t" x="496.8" y="243.8">Mirabilis sp.</text><circle class="pl" cx="480" cy="260.8" r="9.7"></circle><text class="t" x="497.7" y="265.3">Nopalea karwinskiana</text><circle class="pl" cx="480" cy="282.4" r="5.2"></circle><text class="t" x="493.2" y="286.9">Tabebuia donnell-smithii</text><circle class="pl" cx="480" cy="303.9" r="13.0"></circle><circle class="sug" cx="480" cy="303.9" r="19.0"></circle><text class="t tb" x="501.0" y="308.4">Caesalpinia pulcherrima</text><circle class="pl" cx="480" cy="325.4" r="10.1"></circle><text class="t" x="498.1" y="329.9">Erythrina lanata</text><circle class="pl" cx="480" cy="346.9" r="11.9"></circle><text class="t" x="499.9" y="351.4">Vitex mollis</text><circle class="pl" cx="480" cy="368.5" r="13.0"></circle><text class="t" x="501.0" y="373.0">Hamelia versicolor</text><circle class="pl" cx="480" cy="390.0" r="11.7"></circle><text class="t" x="499.7" y="394.5">Ceiba aesculifolia</text><circle class="pl" cx="480" cy="411.5" r="10.1"></circle><text class="t" x="498.1" y="416.0">Ipomoea wolcottiana</text><circle class="pl" cx="480" cy="433.1" r="5.5"></circle><text class="t" x="493.5" y="437.6">Russelia equisetiformis</text><circle class="pl" cx="480" cy="454.6" r="10.8"></circle><text class="t" x="498.8" y="459.1">Croton suberosus</text><circle class="pl" cx="480" cy="476.1" r="12.0"></circle><text class="t" x="500.0" y="480.6">Pithecellobium mangense</text><circle class="pl" cx="480" cy="497.6" r="12.4"></circle><text class="t" x="500.4" y="502.1">Tillandsia barthlottii</text><circle class="pl" cx="480" cy="519.2" r="10.7"></circle><text class="t" x="498.7" y="523.7">Tillandsia paucifolia</text><circle class="pl" cx="480" cy="540.7" r="8.2"></circle><text class="t" x="496.2" y="545.2">Agave salmiana</text><circle class="pl" cx="480" cy="562.2" r="12.5"></circle><text class="t" x="500.5" y="566.7">Fuchsia microphylla</text><circle class="pl" cx="480" cy="583.8" r="11.4"></circle><text class="t" x="499.4" y="588.3">Salvia elegans</text><circle class="pl" cx="480" cy="605.3" r="5.8"></circle><text class="t" x="493.8" y="609.8">Castilleja tenuiflora</text><circle class="pl" cx="480" cy="626.8" r="6.1"></circle><text class="t" x="494.1" y="631.3">Lobelia laxiflora</text><circle class="pl" cx="480" cy="648.4" r="8.6"></circle><text class="t" x="496.6" y="652.9">Salvia mexicana</text><circle class="pl" cx="480" cy="669.9" r="12.0"></circle><text class="t" x="500.0" y="674.4">Penstemon roseus</text><circle class="pl" cx="480" cy="691.4" r="6.7"></circle><text class="t" x="494.7" y="695.9">Bouvardia ternifolia</text><circle class="pl" cx="480" cy="712.9" r="12.7"></circle><text class="t" x="500.7" y="717.4">Cuphea aequipetala</text><circle class="pl" cx="480" cy="734.5" r="8.5"></circle><text class="t" x="496.5" y="739.0">Anisacanthus quadrifidus</text><circle class="pl" cx="480" cy="756.0" r="10.0"></circle><text class="t" x="498.0" y="760.5">Lonicera pilosa</text></svg>
+      </div>
+    </section>
+
+    <aside style="flex: 1 1 400px; display: flex; flex-direction: column; gap: 16px">
+      <section style="background: rgba(255,255,255,0.36); border: 1px solid rgba(255,255,255,0.75); backdrop-filter: blur(14px); border-radius: 16px; padding: 20px 24px">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap">
+          <h2 style="margin: 0; font: 500 16px 'IBM Plex Mono', monospace; letter-spacing: 0.08em">Population over time</h2>
+          <span style="font-size: 12px; color: #2F4659">sample curves</span>
+        </div>
+        <svg viewBox="0 0 400 170" width="100%" role="img" aria-label="Line chart: selected species and group totals over time" style="display: block; margin-top: 8px">
+          <line x1="36" y1="140" x2="392" y2="140" stroke="rgba(19,40,58,0.25)"></line><line x1="36" y1="10" x2="36" y2="140" stroke="rgba(19,40,58,0.25)"></line>
+          <path d="M36 120 C70 60 100 48 140 46 S260 44 392 44" fill="none" stroke="#5E87A6" stroke-width="2"></path>
+          <path d="M36 130 C80 100 120 84 170 82 S300 80 392 80" fill="none" stroke="#13283A" stroke-width="2"></path>
+          <path d="M36 128 C70 112 100 108 150 108 L250 108 C270 108 275 70 300 66 S360 66 392 66" fill="none" stroke="#0B5E78" stroke-width="3"></path>
+          <line x1="260" y1="16" x2="260" y2="140" stroke="#6F879A" stroke-dasharray="3 3"></line>
+          <text x="264" y="24" style="font: 11px Inter, sans-serif; fill: #2F4659">you changed area</text>
+          <text x="36" y="158" style="font: 11px Inter, sans-serif; fill: #2F4659">0</text><text x="370" y="158" style="font: 11px Inter, sans-serif; fill: #2F4659">time</text>
+        </svg>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: #2B4255; margin-top: 6px">
+          <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 16px; height: 3px; background: #0B5E78"></span><em>Caesalpinia pulcherrima</em> (selected)</span>
+          <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 16px; height: 2px; background: #5E87A6"></span>All plants</span>
+          <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 16px; height: 2px; background: #13283A"></span>All pollinators</span>
+        </div>
+      </section>
+
+      <section style="background: rgba(255,255,255,0.36); border: 1px solid rgba(255,255,255,0.75); backdrop-filter: blur(14px); border-radius: 16px; padding: 20px 24px; display: flex; flex-direction: column; gap: 12px">
+        <h2 style="margin: 0; font: 500 16px 'IBM Plex Mono', monospace; letter-spacing: 0.08em">How do species affect each other?</h2>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+          <sc-for list="{{models}}" as="m" hint-placeholder-count="4">
+            <button class="{{m.cls}}" onClick="{{m.pick}}"><span style="font-size: 14px; font-weight: 600">{{m.title}}</span><span style="font-size: 12px; color: #2F4659">{{m.tech}}</span></button>
+          </sc-for>
+        </div>
+        <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px">How strongly species depend on each other<input type="range" min="0" max="5" step="0.1" value="1.3"></label>
+        <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px">How far apart species live<input type="range" min="0.1" max="10" step="0.1" value="4.3"></label>
+        <button class="btn" style="color: #0B5E78; padding: 0; align-self: flex-start" onClick="{{toggleAdv}}">{{advLabel}}</button>
+        <sc-if value="{{adv}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 10px; padding: 12px; background: rgba(255,255,255,0.45); border-radius: 10px">
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px">Conversion efficiency<input type="range" min="0" max="1" step="0.01" value="0.66"></label>
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px">Handling time h<input type="range" min="0" max="5" step="0.1" value="1.8"></label>
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px">Time step dt<input type="range" min="0.005" max="0.5" step="0.005" value="0.36"></label>
+          </div>
+        </sc-if>
+      </section>
+
+      <section style="background: rgba(255,255,255,0.5); border: 1.5px solid #13283A; backdrop-filter: blur(14px); border-radius: 16px; padding: 20px 24px; display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap"><h2 style="margin: 0; font: 500 16px 'IBM Plex Mono', monospace; letter-spacing: 0.08em"><em>Caesalpinia pulcherrima</em></h2><span style="font-size: 13px; color: #2F4659">plant · 3 pollinators</span></div>
+        <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px">Population (912)<input type="range" min="0" max="4000" value="912"></label>
+        <label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px">Habitat area<input type="range" min="0.1" max="10" step="0.1" value="4.4"></label>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap"><button class="btn" style="border: 1.5px solid #B23A22; color: #8E2A17">Remove species</button><button class="btn" style="border: 1.5px solid #0B5E78; color: #08465A">Protect species</button></div>
+      </section>
+    </aside>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { model: 2, playing: false, adv: false }; }
+  renderVals() {
+    const s = this.state;
+    const models = [
+      ['No interactions', 'Logistic (null model)'],
+      ['Simple', 'Lotka-Volterra'],
+      ['Saturating', 'Holling type II'],
+      ['Rare partners ignored', 'Holling type III']
+    ].map((m, i) => ({ title: m[0], tech: m[1], cls: s.model === i ? 'seg on' : 'seg', pick: () => this.setState({ model: i }) }));
+    return { models, adv: s.adv,
+      advLabel: s.adv ? 'Hide advanced settings' : 'Advanced settings (3)',
+      toggleAdv: () => this.setState({ adv: !s.adv }),
+      playLabel: s.playing ? 'Pause' : 'Play',
+      playIcon: s.playing ? 'M3 2h3v10H3zM8 2h3v10H8z' : 'M3 2l9 5-9 5z',
+      toggle: () => this.setState({ playing: !s.playing }) };
+  }
+}
+</script>
+</body>
+</html>
