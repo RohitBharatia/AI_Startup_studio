@@ -47,6 +47,8 @@ button{font:inherit;color:inherit}
 /* main row */
 main{display:grid;grid-template-columns:minmax(190px,240px) minmax(0,1fr) minmax(250px,310px);gap:14px;padding:10px 24px;min-height:0}
 .side{border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;min-height:0;overflow:hidden}
+#panel{overflow-y:auto;scrollbar-width:thin}
+#panel>*{flex-shrink:0}
 .ptitle{font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.16em;color:var(--muted)}
 #arena{position:relative;min-height:0;overflow:hidden;border-radius:14px;border:2px solid transparent;transition:border-color .3s,background .3s}
 #arena.p-defender{border-color:rgba(11,94,120,.55);background:rgba(11,94,120,.05)}
@@ -175,7 +177,7 @@ const frames = [];
 const st = { alive: new Set(ALL), prot: new Set(), removed: new Set(), lost: new Set(), chance: new Set(), round: 1, log: [] };
 const snap = (f) => frames.push(Object.assign({ round: st.round }, f, {
   alive: new Set(st.alive), prot: new Set(st.prot), removed: new Set(st.removed),
-  lost: new Set(st.lost), chance: new Set(st.chance), log: st.log.map((l) => Object.assign({}, l)) }));
+  lost: new Set(st.lost), chance: new Set(st.chance), log: st.log.map((l) => Object.assign({}, l, l.names ? { names: l.names.slice() } : {})) }));   // copy the name list too, or earlier steps would show later deaths
 const addLog = (e) => st.log.push(Object.assign({ round: st.round }, e));
 
 snap({ player: null, focus: null, kind: 'START' });
@@ -229,7 +231,7 @@ const endAlive = {};
 frames.forEach((f) => { if (!f.score) endAlive[f.round] = f.alive.size; });
 
 /* ---------- playback ---------- */
-const S = { i: 0, auto: true, tick: 0, last: 0, ang: 0.4, tilt: 0.3 };
+const S = { i: 0, auto: false, tick: 0, last: 0, ang: 0.4, tilt: 0.3 };   // paused until the user presses PLAY
 const go = (i) => { S.i = Math.max(0, Math.min(frames.length - 1, i)); S.last = S.tick; };
 function tickFn() {
   S.tick++;
@@ -333,7 +335,7 @@ function panelHTML(V) {
       'Over <b>' + C.rounds + ' rounds</b> the <b style="color:' + COL.attacker + '">attacker</b> removes species and the <b style="color:' + COL.defender + '">defender</b> protects them. '
       + 'A species that loses all its partners dies out. Goal of the defender: keep as many of the ' + N + ' species alive as possible.')
       + '<p class="ptext"><b>Attacker:</b> ' + esc(al(D.attacker)) + '<br><b>Defender:</b> ' + esc(dl(D.defender)) + '</p>'
-      + '<p class="ptext" style="color:var(--muted)">Press ▶ or the right arrow to step through the game.</p>';
+      + '<p class="ptext" style="color:var(--muted)">Press <b>PLAY</b> to start, or ▶ to go one step at a time.</p>';
   }
   if (f.score) {
     const list = (set) => [...set].map((v) => NAMES[v]).join(', ') || 'none';
@@ -351,7 +353,7 @@ function panelHTML(V) {
       ? 'It tries each species it could protect, plays the attacker\'s best answers ' + C.depth + ' moves ahead and estimates how many species survive.'
       : 'The bars show what the AI would expect for each option.';
     const sub = 'Strategy: <b>' + esc(dl(D.defender)) + '</b>. ' + (s.options.length > 1 ? how : 'No shields left: the defender can only watch.');
-    return head('🛡 DEFENDER\'S TURN · ROUND ' + f.round, sub) + '<div style="display:flex;flex-direction:column;gap:6px;min-height:0;overflow:hidden">' + opts.slice(0, 6).map((o) => {
+    return head('🛡 DEFENDER\'S TURN · ROUND ' + f.round, sub) + '<div style="display:flex;flex-direction:column;gap:6px">' + opts.slice(0, 6).map((o) => {
       const isChosen = f.chosen && o.v === s.v, isBest = o.v === f.best && s.options.length > 1;
       const tags = (isChosen ? '<span class="tag" style="background:' + COL.defender + '">CHOSEN</span>' : '') + (isBest && !isChosen ? '<span class="tag" style="background:' + INK + '">BEST</span>' : '');
       const cls = isChosen ? 'opt chosen' : (f.cardFocus === o.v && !f.chosen ? 'opt live' : 'opt');
@@ -416,7 +418,10 @@ function draw() {
   setHTML('ctl', `<button class="ctl" data-a="prev" aria-label="Previous step">◀</button><button class="ctl" data-a="toggleAuto" aria-label="Play or pause">${S.auto ? '❚❚ PAUSE' : '▶ PLAY'}</button><button class="ctl" data-a="next" aria-label="Next step">▶</button><button class="ctl" data-a="nextRound">NEXT ROUND ⏭</button><span class="mono" style="font-size:11px;letter-spacing:.1em;margin-left:4px;color:var(--muted)">STEP ${S.i + 1}/${frames.length}</span>`);
   $('count').textContent = `ALIVE ${f.alive.size}/${N} · LINKS ${V.linksN}/${D.edges.length}`;
   setHTML('score', f.score ? scoreHTML() : '');
-  setHTML('panel', panelHTML(V));
+  if (setHTML('panel', panelHTML(V))) {     // keep the card the player is looking at in view
+    const card = $('panel').querySelector('.opt.live, .opt.chosen');
+    if (card) card.scrollIntoView({ block: 'nearest' });
+  }
 }
 const actions = {
   prev: () => { S.auto = false; go(S.i - 1); },
