@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ecograph – Battle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:'IBM Plex Sans',system-ui,sans-serif;color:#13283A;min-height:100vh;background:linear-gradient(115deg,#EDF2F5 0%,#C7D6E0 46%,#93ADC0 100%)}
+a{color:#13283A}a:hover{color:#0B5E78}
+.mono{font-family:'IBM Plex Mono',monospace}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.spin{animation:spin 6s linear infinite}.pop{animation:pop .35s ease-out}
+.glass{background:rgba(255,255,255,.34);border:1px solid rgba(255,255,255,.7);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.cta{all:unset;box-sizing:border-box;cursor:pointer;min-height:48px;padding:0 22px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;gap:10px;font:500 13px 'IBM Plex Mono',monospace;letter-spacing:.18em;text-transform:uppercase}
+.cta.dark{background:#13283A;color:#fff}.cta.line{border:1px solid #13283A;text-decoration:none}
+.ctl{all:unset;box-sizing:border-box;cursor:pointer;min-width:44px;min-height:44px;padding:0 12px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.16em;border:1px solid rgba(19,40,58,.45);background:rgba(255,255,255,.4)}
+.card{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:12px;width:100%;background:rgba(255,255,255,.4);border:1.5px solid rgba(255,255,255,.75)}
+.card.on{background:rgba(255,255,255,.75);border-color:#0B5E78;box-shadow:0 0 0 3px rgba(11,94,120,.18)}
+.card.live{border-color:#13283A;background:rgba(255,255,255,.65)}
+:focus-visible{outline:2px solid #0B5E78;outline-offset:2px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:18px 40px}
+#phases{list-style:none;margin:0 40px;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;font-size:11px;letter-spacing:.16em}
+#phases li{padding:10px 14px;border-radius:6px;border:1px solid rgba(255,255,255,.7)}
+.row{display:flex;flex-wrap:wrap;gap:20px;padding:20px 40px 32px}
+.side{border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px;height:660px;overflow:hidden}
+#arena{flex:999 1 560px;min-width:0;position:relative;height:660px;overflow:hidden}
+.abs{position:absolute}
+.corner{position:absolute;width:28px;height:28px}
+.n,.e,.lb{position:absolute}
+.n{border-radius:50%}
+.e{height:0;transform-origin:0 0}
+.lb{font:10.5px 'IBM Plex Mono',monospace;letter-spacing:.08em;white-space:nowrap;z-index:330}
+@media (max-width:900px){header,.row{padding-left:16px;padding-right:16px}#phases{margin:0 16px;grid-template-columns:repeat(2,minmax(0,1fr))}.side{height:auto;max-width:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <span class="mono" style="font-weight:500;font-size:15px;letter-spacing:.42em">ECOGRAPH</span>
+  <span class="mono" style="font-size:11px;letter-spacing:.2em;color:#2F4659">ATTACKER VS DEFENDER · MINIMAX DEMO</span>
+  <span class="mono" style="font-size:11px;letter-spacing:.2em;color:#2F4659">EXAMPLE NETWORK · LINKS ILLUSTRATIVE</span>
+</header>
+<ol id="phases" class="mono"></ol>
+<div class="row">
+  <aside class="glass side" style="flex:1 1 250px;max-width:280px">
+    <span class="mono" style="font-size:11px;letter-spacing:.2em;color:#2F4659">BATTLE LOG · ROUND 1/1</span>
+    <ol id="log" class="mono" style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px;font-size:11.5px;line-height:1.4"></ol>
+    <span style="flex:1"></span>
+    <div class="mono" style="font-size:10px;line-height:1.6;letter-spacing:.08em;color:#2F4659">(TYPE; LINKS; DEPENDENTS)<br>P = POLLINATOR · Q = PLANT<br>DEPENDENT = HAS NO OTHER PARTNER</div>
+  </aside>
+  <section id="arena" aria-label="Network">
+    <span class="corner" style="left:0;top:0;border-left:2px solid #13283A;border-top:2px solid #13283A"></span>
+    <span class="corner" style="right:0;top:0;border-right:2px solid #13283A;border-top:2px solid #13283A"></span>
+    <span class="corner" style="left:0;bottom:0;border-left:2px solid #13283A;border-bottom:2px solid #13283A"></span>
+    <span class="corner" style="right:0;bottom:0;border-right:2px solid #13283A;border-bottom:2px solid #13283A"></span>
+    <div class="mono abs" style="top:18px;left:0;right:0;text-align:center;font-size:12px;letter-spacing:.24em;z-index:400">OBJECT · HUMMINGBIRD–PLANT NETWORK · MEXICO</div>
+    <div id="edges"></div><div id="nodes"></div><div id="labels"></div>
+    <div id="ret" class="spin abs" style="border-radius:50%;z-index:340;display:none"></div>
+    <div id="info"></div>
+    <div id="ctl" class="abs" style="left:20px;bottom:16px;z-index:460"></div>
+    <div id="stage" class="mono abs" style="bottom:64px;left:0;right:0;text-align:center;font-size:12px;letter-spacing:.24em;z-index:400"></div>
+    <div id="count" class="mono abs" style="bottom:26px;right:44px;font-size:12px;letter-spacing:.16em;z-index:400"></div>
+    <div id="score"></div>
+  </section>
+  <aside id="panel" class="glass side" style="flex:1 1 300px;max-width:330px"></aside>
+</div>
+<script>
+const L = {"Amazilia rutila": ["Caesalpinia pulcherrima", "Ipomoea bracteata", "Hamelia versicolor", "Combretum farinosum", "Ceiba aesculifolia", "Opuntia excelsa", "Ipomoea wolcottiana", "Psittacanthus calyculatus", "Erythrina lanata", "Vitex mollis", "Tillandsia dasyliriifolia", "Malvaviscus arboreus", "Calliandra houstoniana", "Russelia equisetiformis"], "Cynanthus latirostris": ["Caesalpinia pulcherrima", "Hamelia versicolor", "Justicia mexicana", "Nopalea karwinskiana", "Cordia seleriana", "Tabebuia donnell-smithii", "Ipomoea quamoclit", "Mirabilis sp."], "Chlorostilbon canivetii": ["Ipomoea bracteata", "Combretum farinosum", "Ceiba aesculifolia", "Opuntia excelsa", "Psittacanthus calyculatus", "Croton suberosus", "Pithecellobium mangense"], "Heliomaster constantii": ["Caesalpinia pulcherrima", "Erythrina lanata", "Vitex mollis", "Tillandsia paucifolia", "Tillandsia barthlottii", "Agave salmiana"], "Archilochus colubris": ["Hamelia versicolor", "Ipomoea wolcottiana", "Ceiba aesculifolia", "Salvia elegans", "Russelia equisetiformis"], "Eugenes fulgens": ["Salvia elegans", "Salvia mexicana", "Fuchsia microphylla", "Penstemon roseus", "Castilleja tenuiflora", "Agave salmiana", "Lobelia laxiflora"], "Lampornis clemenciae": ["Salvia mexicana", "Lobelia laxiflora", "Bouvardia ternifolia", "Cuphea aequipetala", "Castilleja tenuiflora"], "Selasphorus platycercus": ["Bouvardia ternifolia", "Cuphea aequipetala", "Anisacanthus quadrifidus", "Lonicera pilosa", "Penstemon roseus", "Salvia elegans"]};
+class Game {
+  constructor() {
+    const P = Object.keys(L), E = [], nbr = {};
+    P.forEach((a) => L[a].forEach((b) => { E.push([a, b]); (nbr[a] = nbr[a] || []).push(b); (nbr[b] = nbr[b] || []).push(a); }));
+    const Q = Object.keys(nbr).filter((v) => !L[v]), all = P.concat(Q);
+    const nrm = (v) => { const m = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / m, v[1] / m, v[2] / m]; };
+    const dirs = P.map((a, i) => { const y = 1 - (i + 0.5) * 2 / P.length, r = Math.sqrt(1 - y * y), t = i * 2.39996; return [Math.cos(t) * r, y * 0.85, Math.sin(t) * r]; });
+    const pos = {}, groups = {};
+    P.forEach((a, i) => { pos[a] = dirs[i].map((c) => c * 0.45); });
+    Q.forEach((q) => {
+      const sig = nbr[q].slice().sort().join('|'); const k = groups[sig] = (groups[sig] ?? -1) + 1;
+      const d = nrm(nbr[q].reduce((s, a) => s.map((c, j) => c + dirs[P.indexOf(a)][j]), [0, 0, 0]));
+      const u = nrm([d[2], 0, -d[0]]), w = [d[1] * u[2] - d[2] * u[1], d[2] * u[0] - d[0] * u[2], d[0] * u[1] - d[1] * u[0]];
+      const o = 0.2 + 0.15 * k, t = k * 2.4;
+      pos[q] = nrm(d.map((c, j) => c + o * (u[j] * Math.cos(t) + w[j] * Math.sin(t)))).map((c) => c * (0.93 + 0.07 * (k % 2)));
+    });
+    const byDeg = all.slice().sort((a, b) => nbr[b].length - nbr[a].length);
+    this.g = { P, Q, E, nbr, all, pos, byDeg, N: all.length };
+    this.g.dep = {}; all.forEach((v) => { this.g.dep[v] = Q.filter((q) => nbr[q].every((u) => u === v)); });
+    this.g.reply = {}; all.forEach((v) => { this.g.reply[v] = this.attack([v]); });
+    this.g.cands = P.slice().sort((a, b) => this.g.reply[b].n - this.g.reply[a].n || nbr[b].length - nbr[a].length).slice(0, 5);
+    this.g.best = this.g.cands[0];
+    this.g.none = this.attack([]).n;
+    this.g.rand = all.reduce((s, v) => s + this.g.reply[v].n, 0) / all.length;
+    this.state = this.fresh();
+  }
+  setState(u) { Object.assign(this.state, u); }
+  fresh() { return { phase: 0, ang: 0.4, tilt: 0.3, choice: this.g.best, shield: false, target: null, steps: [], si: -1, auto: true, last: 0, tick: 0, seen: {} }; }
+  cascade(rem, prot) {
+    const alive = new Set(this.g.all.filter((v) => !rem.includes(v))); const waves = [];
+    for (;;) {
+      const dead = [...alive].filter((v) => !prot.includes(v) && !this.g.nbr[v].some((u) => alive.has(u)));
+      if (!dead.length) break; dead.forEach((v) => alive.delete(v)); waves.push(dead);
+    }
+    return { alive, waves };
+  }
+  attack(prot) {
+    let v = null, n = 1e9;
+    this.g.byDeg.forEach((c) => { if (prot.includes(c)) return; const m = this.cascade([c], prot).alive.size; if (m < n) { n = m; v = c; } });
+    return { v, n };
+  }
+  script(ph, s) {
+    const g = this.g, N = g.N, st = [];
+    if (ph === 1) {
+      g.cands.forEach((c) => {
+        const r = g.reply[c];
+        st.push({ f: c, k: 'try', c: '#0B5E78', kind: 'SIMULATE · SHIELD', text: 'What if you shield this species? ' + g.dep[c].length + (g.dep[c].length === 1 ? ' plant depends' : ' plants depend') + ' only on it.' });
+        st.push({ f: r.v, k: 'reply', sh: c, rev: c, c: '#B23A22', kind: 'SIMULATE · ATTACKER ANSWERS', text: 'Best answer: remove this one. Worst case ' + r.n + '/' + N + ' survive.' });
+      });
+      st.push({ f: g.best, k: 'pick', c: '#0B5E78', kind: 'AI PICK · BEST WORST CASE', text: 'Shielding this species keeps ' + g.reply[g.best].n + '/' + N + ' alive, the best of all options.' });
+    } else if (ph === 2) {
+      const opts = g.all.filter((v) => v !== s.choice).map((v) => ({ v, n: this.cascade([v], [s.choice]).alive.size })).sort((a, b) => a.n - b.n || g.nbr[b.v].length - g.nbr[a.v].length).slice(0, 4).reverse();
+      opts.forEach((o) => st.push({ f: o.v, k: 'scan', n: o.n, c: '#B23A22', kind: 'ATTACKER · SCANNING', text: 'Removing it would cost ' + (N - o.n) + ' species.' }));
+      st.push({ f: s.target, k: 'lock', c: '#B23A22', kind: 'ATTACKER · TARGET LOCKED', text: 'Most damaging option against your shield.' });
+    } else if (ph === 3) {
+      st.push({ f: s.target, k: 'remove', c: '#B23A22', kind: 'STRIKE', text: 'Removed. Its partners lose one link each.' });
+      this.cascade([s.target], [s.choice]).waves.forEach((w, i) => w.forEach((v) => st.push({ f: v, k: 'die', c: '#4A6276', kind: 'CASCADE · WAVE ' + (i + 1), text: 'Lost its last partner (' + this.g.nbr[v].join(', ') + ') and dies out.' })));
+      st.push({ f: null, k: 'stable', c: '#13283A', kind: 'STABLE', text: '' });
+    }
+    return st;
+  }
+  go(ph, extra) { const s = Object.assign({}, this.state, extra, { phase: ph }); this.setState(Object.assign({}, extra, { phase: ph, steps: this.script(ph, s), si: 0, last: this.state.tick })); }
+  tickFn() {
+    const s = this.state, up = { tick: s.tick + 1 }, step = s.steps[s.si];
+    const focus = step && step.f ? step.f : null;
+    let ang = s.ang, tilt = s.tilt;
+    if (focus) {
+      const p = this.g.pos[focus]; let d = Math.atan2(p[0], -p[2]) - ang; d = Math.atan2(Math.sin(d), Math.cos(d)); ang += d * 0.1;
+      const z1 = -p[0] * Math.sin(ang) + p[2] * Math.cos(ang); const tt = Math.max(-0.8, Math.min(0.8, Math.atan(p[1] / Math.min(z1, -0.3)))); tilt += (tt - tilt) * 0.08;
+    } else { ang += 0.005; tilt += (0.3 - tilt) * 0.05; }
+    up.ang = ang; up.tilt = tilt;
+    if (s.auto && s.steps.length && s.tick - s.last > 55) {
+      if (s.si < s.steps.length - 1) { up.si = s.si + 1; up.last = s.tick; }
+      else if (s.phase === 3) { up.phase = 4; up.steps = []; up.si = -1; }
+    }
+    if (step && step.rev && !s.seen[step.rev]) up.seen = Object.assign({}, s.seen, { [step.rev]: true });
+    this.setState(up);
+  }
+  renderVals() {
+    const s = this.state, g = this.g, ph = s.phase, N = g.N;
+    const step = s.steps[s.si] || null, focus = step && step.f ? step.f : null;
+    const ca = Math.cos(s.ang), sa = Math.sin(s.ang), ct = Math.cos(s.tilt), st = Math.sin(s.tilt);
+    const S = focus ? 225 : 200, F = 3.6, pr = {};
+    g.all.forEach((v) => { const [x, y, z] = g.pos[v]; const x1 = x * ca + z * sa, z1 = -x * sa + z * ca, y2 = y * ct - z1 * st, z2 = y * st + z1 * ct, k = F / (F + z2); pr[v] = { x: x1 * S * k, y: y2 * S * k, k, z: z2 }; });
+    const shieldOn = s.shield ? s.choice : (step && step.sh ? step.sh : (step && (step.k === 'try' || step.k === 'pick') ? step.f : null));
+    const rem = ph >= 3 && s.si >= 0 ? s.target : (ph === 4 ? s.target : null);
+    const lost = new Set();
+    if (ph === 4) this.cascade([s.target], [s.choice]).waves.flat().forEach((v) => lost.add(v));
+    else if (ph === 3) s.steps.slice(0, s.si + 1).forEach((x) => { if (x.k === 'die') lost.add(x.f); });
+    const gone = (v) => v === rem || lost.has(v);
+    const doom = step && (step.k === 'reply' || step.k === 'scan' || step.k === 'lock') ? this.cascade([step.f], [shieldOn]).waves.flat() : (step && (step.k === 'try' || step.k === 'pick') ? g.dep[step.f] : []);
+    const near = new Set(focus ? g.nbr[focus].concat([focus]) : []);
+    const isP = (v) => g.P.includes(v);
+    const base = (v) => (isP(v) ? 26 + 1.8 * g.nbr[v].length : 12 + 3 * g.nbr[v].length);
+    const size = (v) => base(v) * pr[v].k * (v === focus ? 2 : 1);
+    const nodes = g.all.map((v) => {
+      const p = pr[v], d = size(v);
+      let bg = isP(v) ? 'radial-gradient(circle at 32% 28%, #FFFFFF 0%, #A9BFCF 14%, #3E5C74 55%, #172C3D 100%)' : 'radial-gradient(circle at 32% 28%, #FFFFFF 0%, #F1F6F9 30%, #C3D4E0 72%, #8EA7BA 100%)';
+      let border = isP(v) ? '0 solid transparent' : '1px solid rgba(23,44,61,0.35)', shadow = '0 6px 14px rgba(19,40,58,0.18)';
+      let op = (0.5 + 0.5 * (1 - (p.z + 1) / 2)) * (focus && !near.has(v) && !doom.includes(v) && v !== shieldOn ? 0.28 : 1);
+      if (v === shieldOn) shadow = '0 0 0 4px rgba(255,255,255,0.95), 0 0 0 7px #0B5E78, 0 0 28px rgba(11,94,120,0.55)';
+      if (v === focus) shadow = (v === shieldOn ? '0 0 0 4px rgba(255,255,255,0.95), 0 0 0 7px #0B5E78, ' : '0 0 0 4px rgba(255,255,255,0.95), ') + '0 0 40px 8px rgba(255,255,255,0.85), 0 12px 30px rgba(19,40,58,0.35)';
+      else if (doom.includes(v)) shadow = '0 0 0 3px ' + (step.c === '#0B5E78' ? 'rgba(11,94,120,0.7)' : 'rgba(178,58,34,0.75)');
+      if (v === rem) { bg = 'rgba(178,58,34,0.18)'; border = '2px solid #B23A22'; op = Math.max(op, 0.9); }
+      else if (lost.has(v)) { bg = 'rgba(255,255,255,0.15)'; border = '1.5px dashed #4A6276'; shadow = v === focus ? '0 0 30px 6px rgba(255,255,255,0.8)' : 'none'; op = Math.max(op, 0.75); }
+      return { l: (p.x - d / 2).toFixed(1), t: (p.y - d / 2).toFixed(1), d: d.toFixed(1), bg, border, shadow, op: op.toFixed(2), zi: v === focus ? 320 : 100 + Math.round((1 - p.z) * 80) };
+    });
+    const edges = g.E.map(([a, b]) => {
+      const p = pr[a], q = pr[b], dx = q.x - p.x, dy = q.y - p.y, cut = gone(a) || gone(b), hi = focus && (a === focus || b === focus);
+      return { x: p.x.toFixed(1), y: p.y.toFixed(1), w: Math.hypot(dx, dy).toFixed(1), r: (Math.atan2(dy, dx) * 180 / Math.PI).toFixed(2),
+        b: cut ? '1px dashed rgba(142,42,23,0.7)' : (hi ? '2px solid ' + step.c : '1px solid rgba(19,40,58,0.3)'),
+        zi: hi ? 310 : 60 + Math.round((2 - p.z - q.z) * 20), op: hi ? 1 : (focus ? 0.18 : (cut ? 0.55 : 1)) };
+    });
+    const tag = (v) => '(' + (isP(v) ? 'P' : 'Q') + '; ' + g.nbr[v].length + '; ' + g.dep[v].length + ')';
+    const lab = new Set(g.P.concat([...lost], rem ? [rem] : [], doom, shieldOn ? [shieldOn] : []));
+    if (focus) lab.delete(focus);
+    const labels = [...lab].map((v) => { const p = pr[v], d = size(v);
+      return { x: (p.x + d / 2 + 6).toFixed(1), y: (p.y - 7).toFixed(1), t: v.toUpperCase(), c: gone(v) ? '#8E2A17' : '#13283A', td: gone(v) ? 'line-through' : 'none', op: focus && !near.has(v) && !doom.includes(v) && v !== shieldOn ? 0.3 : 1 }; });
+    let ret = null, info = null;
+    if (focus) {
+      const p = pr[focus], d = size(focus);
+      if (step.k !== 'die') ret = { x: (p.x - d / 2 - 16).toFixed(1), y: (p.y - d / 2 - 16).toFixed(1), d: (d + 32).toFixed(1), c: step.c };
+      const right = p.x < 60;
+      info = { key: s.phase + '-' + s.si, x: (right ? p.x + d / 2 + 28 : p.x - d / 2 - 28 - 250).toFixed(1), y: Math.max(-300, Math.min(150, p.y - 60)).toFixed(1), c: step.c, kind: step.kind, name: focus, meta: tag(focus) + ' · ' + (isP(focus) ? 'POLLINATOR' : 'PLANT'), text: step.text };
+    }
+    const aliveN = N - (rem ? 1 : 0) - lost.size, linksN = g.E.filter(([a, b]) => !gone(a) && !gone(b)).length;
+    const names = ['01 SCAN', '02 DEFEND', '03 ATTACK', '04 CASCADE', '05 SCORE'];
+    const phases = names.map((label, i) => ({ label: (i < ph ? '✓ ' : '') + label, bg: i === ph ? '#13283A' : 'rgba(255,255,255,0.35)', fg: i === ph ? '#FFFFFF' : '#13283A' }));
+    let log = [{ k: '01 SCAN', v: N + ' species · ' + g.E.length + ' links', c: '#13283A', op: 1 }];
+    const past = ph === 4 ? [] : s.steps.slice(0, s.si + 1);
+    if (s.shield) log.push({ k: '02 SHIELD', v: s.choice + ' ' + tag(s.choice), c: '#0B5E78', op: 1 });
+    if (ph === 1) past.forEach((x) => { if (x.k === 'reply') log.push({ k: '02 SIM · ' + x.sh.split(' ')[0].toUpperCase(), v: '→ remove ' + x.f + ' · ' + g.reply[x.sh].n + '/' + N, c: '#6F879A', op: 0.85 }); });
+    if (ph === 2) past.forEach((x) => { if (x.k === 'scan') log.push({ k: '03 SCAN', v: x.f + ' · −' + (N - x.n), c: '#B23A22', op: 0.8 }); });
+    if (ph >= 3 || (ph === 2 && step && step.k === 'lock')) log.push({ k: '03 STRIKE', v: s.target + ' ' + tag(s.target), c: '#B23A22', op: 1 });
+    const allLost = ph === 4 ? this.cascade([s.target], [s.choice]).waves.flat() : [...lost];
+    allLost.forEach((v) => log.push({ k: '04 CASCADE', v: v, c: '#4A6276', op: 1 }));
+    log = log.slice(-13);
+    const hand = g.cands.map((c) => ({ name: c, links: g.nbr[c].length, dep: g.dep[c].length, worst: s.seen[c] ? g.reply[c].n + '/' + N : '? / ' + N,
+      badge: (s.seen[g.best] && step && step.k === 'pick' || s.si === s.steps.length - 1) && c === g.best && ph === 1 ? 'AI PICK' : '',
+      cls: focus === c || (step && step.sh === c) ? 'card live' : (c === s.choice && ph === 1 && s.si === s.steps.length - 1 ? 'card on' : 'card'),
+      pick: () => { if (ph === 1) this.setState({ choice: c, auto: false, steps: s.steps.concat([{ f: c, k: 'try', c: '#0B5E78', kind: 'YOUR CHOICE', text: 'Worst case if shielded: ' + g.reply[c].n + '/' + N + '.' }]), si: s.steps.length, seen: Object.assign({}, s.seen, { [c]: true }) }); } }));
+    const scanned = ph === 2 ? s.steps.slice(0, s.si + 1).filter((x) => x.k === 'scan') : [];
+    const scan = scanned.map((x) => ({ name: x.f, dmg: '−' + (N - x.n) + ' SPECIES', border: step && step.f === x.f ? '#B23A22' : 'rgba(255,255,255,0.75)' }));
+    const simDone = s.si >= s.steps.length - 1;
+    const texts = [
+      ['PHASE 01 · SCAN', 'The network is loaded: ' + g.P.length + ' hummingbirds (dark) and ' + g.Q.length + ' plants (pale). Each line is a pollination link.', 'Engage'],
+      ['PHASE 02 · DEFEND · YOUR HAND', 'The AI plays each card through: shield it, then let the attacker answer. Pick a card yourself at any time.', simDone ? 'Deploy shield' : 'Skip simulation'],
+      ['PHASE 03 · ATTACK', 'The attacker tries its most damaging targets one by one, then locks on.', simDone ? 'Resolve strike' : 'Skip scan'],
+      ['PHASE 04 · CASCADE', 'Species that lose their last partner die out, one at a time.', 'Skip'],
+      ['PHASE 05 · SCORE', 'Replay with a different card to see how the attacker reacts.', 'Replay']];
+    const tx = texts[ph];
+    const pct = (n) => Math.round(n / N * 100), hd = g.byDeg[0];
+    const bars = [
+      { k: 'YOUR SHIELD', v: aliveN, w: pct(aliveN), c: '#0B5E78' },
+      { k: 'AI PICK (MINIMAX)', v: g.reply[g.best].n, w: pct(g.reply[g.best].n), c: '#13283A' },
+      { k: 'MOST LINKS', v: g.reply[hd].n, w: pct(g.reply[hd].n), c: '#6F879A' },
+      { k: 'RANDOM (AVERAGE)', v: g.rand.toFixed(1), w: pct(g.rand), c: '#6F879A' },
+      { k: 'NO SHIELD', v: g.none, w: pct(g.none), c: '#6F879A' }];
+    const replay = () => this.setState(Object.assign(this.fresh(), { tick: s.tick }));
+    const act = () => {
+      if (ph === 0) this.go(1, {});
+      else if (ph === 1) { if (!simDone) this.setState({ si: s.steps.length - 1, seen: Object.fromEntries(g.cands.map((c) => [c, true])) }); else this.go(2, { shield: true, target: this.attack([s.choice]).v, auto: true }); }
+      else if (ph === 2) { if (!simDone) this.setState({ si: s.steps.length - 1 }); else this.go(3, { auto: true }); }
+      else if (ph === 3) this.setState({ phase: 4, steps: [], si: -1 });
+      else replay();
+    };
+    return { nodes, edges, labels, ret, info, phases, log, hand, scan, bars, replay, act, actLabel: tx[2], panelTitle: tx[0], panelText: tx[1],
+      showHand: ph <= 1, showScan: ph === 2, done: ph === 4, alive: aliveN, links: linksN,
+      hasSteps: s.steps.length > 0, stepNo: s.si + 1, stepTotal: s.steps.length, autoLabel: s.auto ? 'AUTO ❚❚' : 'AUTO ▶',
+      prev: () => this.setState({ si: Math.max(0, s.si - 1), auto: false }),
+      next: () => this.setState({ si: Math.min(s.steps.length - 1, s.si + 1), auto: false }),
+      toggleAuto: () => this.setState({ auto: !s.auto, last: s.tick }),
+      stage: ['STAGE 01: SCAN', 'STAGE 02: DEFEND · SIMULATION', 'STAGE 03: TARGET SCAN', 'STAGE 04: CASCADE', 'STAGE 05: SCORE'][ph] };
+  }
+}
+
+/* ---------- DOM layer: build once, update every frame ---------- */
+const game = new Game(), $ = (id) => document.getElementById(id), esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const nodeEls = game.g.all.map(() => { const d = document.createElement('div'); d.className = 'n'; $('nodes').appendChild(d); return d; });
+const edgeEls = game.g.E.map(() => { const d = document.createElement('div'); d.className = 'e'; $('edges').appendChild(d); return d; });
+let V = null; const last = {};
+const setHTML = (id, html) => { if (last[id] !== html) { last[id] = html; $(id).innerHTML = html; } };
+function draw() {
+  V = game.renderVals();
+  V.nodes.forEach((n, i) => { const s = nodeEls[i].style; s.left = `calc(50% + ${n.l}px)`; s.top = `calc(50% + ${n.t}px)`; s.width = s.height = n.d + 'px'; s.background = n.bg; s.border = n.border; s.boxShadow = n.shadow; s.opacity = n.op; s.zIndex = n.zi; });
+  V.edges.forEach((e, i) => { const s = edgeEls[i].style; s.left = `calc(50% + ${e.x}px)`; s.top = `calc(50% + ${e.y}px)`; s.width = e.w + 'px'; s.borderTop = e.b; s.transform = `rotate(${e.r}deg)`; s.zIndex = e.zi; s.opacity = e.op; });
+  $('labels').innerHTML = V.labels.map((b) => `<div class="lb" style="left:calc(50% + ${b.x}px);top:calc(50% + ${b.y}px);color:${b.c};text-decoration:${b.td};opacity:${b.op}">${esc(b.t)}</div>`).join('');
+  const r = $('ret').style; if (V.ret) { r.display = 'block'; r.left = `calc(50% + ${V.ret.x}px)`; r.top = `calc(50% + ${V.ret.y}px)`; r.width = r.height = V.ret.d + 'px'; r.border = '2px dashed ' + V.ret.c; } else r.display = 'none';
+  const i = V.info;
+  if (i) { setHTML('info', `<div id="infobox" class="glass pop abs" style="width:250px;border-radius:14px;padding:14px 16px;z-index:450;background:rgba(255,255,255,.72);border-left:3px solid ${i.c};display:flex;flex-direction:column;gap:5px"><span class="mono" style="font-size:10px;letter-spacing:.2em;color:${i.c}">${esc(i.kind)}</span><span style="font-weight:600;font-style:italic;font-size:16px;line-height:1.25">${esc(i.name)}</span><span class="mono" style="font-size:11px;letter-spacing:.06em;color:#2F4659">${esc(i.meta)}</span><span style="font-size:13px;line-height:1.45">${esc(i.text)}</span></div>`);
+    const b = $('infobox').style; b.left = `calc(50% + ${i.x}px)`; b.top = `calc(50% + ${i.y}px)`; } else setHTML('info', '');
+  setHTML('phases', V.phases.map((p) => `<li style="background:${p.bg};color:${p.fg}">${p.label}</li>`).join(''));
+  setHTML('log', V.log.map((l) => `<li style="display:flex;flex-direction:column;gap:1px;padding-left:10px;border-left:2px solid ${l.c};opacity:${l.op}"><span style="font-size:10px;letter-spacing:.16em;color:#2F4659">${esc(l.k)}</span><span style="text-transform:uppercase">${esc(l.v)}</span></li>`).join(''));
+  setHTML('ctl', V.hasSteps ? `<div style="display:flex;align-items:center;gap:6px"><button class="ctl" data-a="prev" aria-label="Previous step">◀</button><button class="ctl" data-a="toggleAuto">${V.autoLabel}</button><button class="ctl" data-a="next" aria-label="Next step">▶</button><span class="mono" style="font-size:11px;letter-spacing:.14em;margin-left:6px">STEP ${V.stepNo}/${V.stepTotal}</span></div>` : '');
+  $('stage').textContent = V.stage; $('count').textContent = `SPECIES ${V.alive}/${game.g.N} · LINKS ${V.links}/${game.g.E.length}`;
+  setHTML('score', V.done ? `<div class="glass pop abs" style="left:50%;top:50%;transform:translate(-50%,-50%);width:min(460px,90%);border-radius:20px;padding:28px;z-index:500;display:flex;flex-direction:column;gap:16px;background:rgba(255,255,255,.66)"><span class="mono" style="font-size:11px;letter-spacing:.24em;color:#2F4659">PHASE 05 · SCORE</span><div class="mono" style="font-weight:300;font-size:38px;letter-spacing:.08em">${V.alive} / ${game.g.N} SURVIVE</div><div style="display:flex;flex-direction:column;gap:8px;font-size:13px">${V.bars.map((b) => `<div><div class="mono" style="display:flex;justify-content:space-between;letter-spacing:.06em"><span>${b.k}</span><span>${b.v}</span></div><div style="height:6px;border-radius:3px;background:rgba(19,40,58,.12);margin-top:4px"><div style="height:6px;border-radius:3px;width:${b.w}%;background:${b.c}"></div></div></div>`).join('')}</div><div><button class="cta dark" data-a="replay">Replay</button></div></div>` : '');
+  const hand = V.showHand ? `<div style="display:flex;flex-direction:column;gap:6px">${V.hand.map((c, k) => `<button class="${c.cls}" data-h="${k}"><span style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span style="font-weight:600;font-style:italic;font-size:13.5px">${esc(c.name)}</span><span class="mono" style="font-size:10px;letter-spacing:.14em;color:#0B5E78">${c.badge}</span></span><span style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="mono" style="font-size:10.5px;letter-spacing:.08em;color:#2F4659">WORST CASE ${c.worst}</span><span class="mono" style="padding:3px 8px;border-radius:6px;background:#13283A;color:#fff;font-size:12px">${c.links}/${c.dep}</span></span></button>`).join('')}</div>` : '';
+  const scan = V.showScan ? `<div style="display:flex;flex-direction:column;gap:6px">${V.scan.map((c) => `<div style="border-radius:12px;padding:10px 12px;border:1.5px solid ${c.border};background:rgba(255,255,255,.5);display:flex;justify-content:space-between;gap:8px;align-items:center"><span style="font-style:italic;font-weight:600;font-size:13.5px">${esc(c.name)}</span><span class="mono" style="font-size:11px;letter-spacing:.08em;color:#8E2A17">${c.dmg}</span></div>`).join('')}</div>` : '';
+  setHTML('panel', `<span class="mono" style="font-size:11px;letter-spacing:.2em;color:#2F4659">${V.panelTitle}</span><p style="margin:0;font-size:13.5px;line-height:1.5">${esc(V.panelText)}</p>${hand}${scan}<span style="flex:1"></span><span class="mono" style="font-size:10px;letter-spacing:.1em;color:#2F4659">CARD VALUE = LINKS / DEPENDENTS</span><button class="cta dark" data-a="act">${V.actLabel}</button>`);
+}
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-a],[data-h]'); if (!b || !V) return;
+  if (b.dataset.h !== undefined) V.hand[+b.dataset.h].pick(); else V[b.dataset.a]();
+  draw();
+});
+setInterval(() => { game.tickFn(); draw(); }, 40);
+draw();
+</script>
+</body>
+</html>

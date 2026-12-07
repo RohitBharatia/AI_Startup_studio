@@ -9,6 +9,7 @@ dependencies = [
     "networkx>=3.3",
     "pyvis>=0.3.2",
     "numpy>=2.4.6",
+    "matplotlib>=3.11.2",
 ]
 
 [dependency-groups]
@@ -17,4 +18,9 @@ dev = [
     "jupyterlab>=4",
     "ipywidgets>=8",
     "ruff>=0.17.2",
+    "pytest>=9.2.0",
 ]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

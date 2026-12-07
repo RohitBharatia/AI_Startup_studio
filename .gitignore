@@ -16,4 +16,5 @@ output
 
 # Data
 /data
-data*
+# any folder called data/ (a bare `data*` also ignored code files such as data.py)
+data/

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ecograph – Setup</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#13283A}a:hover{color:#0B5E78}
+.opt{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:12px;align-items:flex-start;padding:16px;border-radius:12px;border:1.5px solid rgba(19,40,58,0.18);background:#fff;width:100%}
+.opt.on{border-color:#0B5E78;background:rgba(255,255,255,0.62)}
+.seg{all:unset;cursor:pointer;padding:10px 18px;min-height:24px;border-radius:8px;font:500 14px 'IBM Plex Sans',sans-serif;color:#13283A}
+.seg.on{background:#13283A;color:#fff}
+</style>
+</helmet>
+<div style="font-family: 'IBM Plex Sans', system-ui, sans-serif; color: #13283A; background: linear-gradient(115deg, #EDF2F5 0%, #C7D6E0 46%, #93ADC0 100%); min-height: 940px">
+  <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 40px; border-bottom: 1px solid rgba(19,40,58,0.12)"><a href="Main.dc.html" style="font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 15px; letter-spacing: 0.42em; text-decoration: none">ECOGRAPH</a><nav style="display: flex; gap: 28px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.2em" aria-label="Main"><a href="Main.dc.html" style="text-decoration: none; padding: 12px 0; border-bottom: 1px solid #13283A">SETUP</a><a href="Game.dc.html" style="text-decoration: none; padding: 12px 0">BATTLE</a><a href="Tree.dc.html" style="text-decoration: none; padding: 12px 0">SEARCH TREE</a><a href="Result.dc.html" style="text-decoration: none; padding: 12px 0">RESULTS</a><a href="Explore.dc.html" style="text-decoration: none; padding: 12px 0">EXPLORE</a></nav><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.2em; color: #2F4659">DATA · WEB OF LIFE</span></header>
+
+  <main style="max-width: 1200px; margin: 0 auto; padding: 40px 40px 56px">
+    <p style="margin: 0 0 8px; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #2F4659">Attacker vs defender · adversarial search</p>
+    <h1 style="margin: 0; font: 300 37px/1.2 'IBM Plex Mono', monospace; letter-spacing: 0.1em; text-transform: uppercase; max-width: 760px">Protect a pollination network</h1>
+    <p style="margin: 12px 0 32px; font-size: 18px; line-height: 1.5; color: #2B4255; max-width: 720px">An AI attacker removes species. You decide which ones to protect. Then watch which plants and pollinators collapse because they lost all their partners.</p>
+
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px">
+      <section style="background: rgba(255,255,255,0.36); border: 1px solid rgba(255,255,255,0.75); backdrop-filter: blur(14px); border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+        <h2 style="margin: 0; font: 500 18px 'IBM Plex Mono', monospace; letter-spacing: 0.08em"><span style="color: #2F4659">1</span>  Choose a network</h2>
+        <sc-for list="{{nets}}" as="n" hint-placeholder-count="3">
+          <button class="{{n.cls}}" onClick="{{n.pick}}">
+            <span style="width: 18px; height: 18px; border-radius: 50%; border: 2px solid {{n.dot}}; flex: none; margin-top: 2px; box-sizing: border-box; background: {{n.fill}}"></span>
+            <span style="display: flex; flex-direction: column; gap: 4px">
+              <span style="font-weight: 600; font-size: 15px">{{n.title}}</span>
+              <span style="font-size: 13px; color: #2F4659; line-height: 1.4">{{n.meta}}</span>
+            </span>
+          </button>
+        </sc-for>
+      </section>
+
+      <section style="background: rgba(255,255,255,0.36); border: 1px solid rgba(255,255,255,0.75); backdrop-filter: blur(14px); border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 18px">
+        <h2 style="margin: 0; font: 500 18px 'IBM Plex Mono', monospace; letter-spacing: 0.08em"><span style="color: #2F4659">2</span>  Set the rules</h2>
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
+          <span style="font-size: 15px">Species you can protect</span>
+          <span style="display: flex; align-items: center; gap: 8px"><button aria-label="Fewer" style="width: 44px; height: 44px; border-radius: 10px; border: 1px solid rgba(19,40,58,0.18); background: rgba(255,255,255,0.55); font-size: 18px">−</button><strong style="width: 20px; text-align: center; font-size: 18px">1</strong><button aria-label="More" style="width: 44px; height: 44px; border-radius: 10px; border: 1px solid rgba(19,40,58,0.18); background: rgba(255,255,255,0.55); font-size: 18px">+</button></span>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
+          <span style="font-size: 15px">Species the attacker removes</span>
+          <span style="display: flex; align-items: center; gap: 8px"><button aria-label="Fewer" style="width: 44px; height: 44px; border-radius: 10px; border: 1px solid rgba(19,40,58,0.18); background: rgba(255,255,255,0.55); font-size: 18px">−</button><strong style="width: 20px; text-align: center; font-size: 18px">1</strong><button aria-label="More" style="width: 44px; height: 44px; border-radius: 10px; border: 1px solid rgba(19,40,58,0.18); background: rgba(255,255,255,0.55); font-size: 18px">+</button></span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 15px">AI look-ahead</span>
+          <div style="display: flex; gap: 4px; background: rgba(255,255,255,0.4); padding: 4px; border-radius: 10px; width: fit-content">
+            <sc-for list="{{depths}}" as="d" hint-placeholder-count="3"><button class="{{d.cls}}" onClick="{{d.pick}}">{{d.label}}</button></sc-for>
+          </div>
+          <span style="font-size: 13px; color: #2F4659">{{depthHint}}</span>
+        </div>
+        <div style="background: rgba(255,255,255,0.45); border-radius: 10px; padding: 12px 14px; font-size: 13px; line-height: 1.5; color: #2B4255"><strong style="color: #13283A">Extinction rule:</strong> a species dies when none of its partners is left. Protected species never die.</div>
+      </section>
+
+      <section style="background: rgba(255,255,255,0.36); border: 1px solid rgba(255,255,255,0.75); backdrop-filter: blur(14px); border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+        <h2 style="margin: 0; font: 500 18px 'IBM Plex Mono', monospace; letter-spacing: 0.08em"><span style="color: #2F4659">3</span>  Pick a mode</h2>
+        <sc-for list="{{modes}}" as="m" hint-placeholder-count="3">
+          <button class="{{m.cls}}" onClick="{{m.pick}}">
+            <span style="width: 18px; height: 18px; border-radius: 50%; border: 2px solid {{m.dot}}; flex: none; margin-top: 2px; box-sizing: border-box; background: {{m.fill}}"></span>
+            <span style="display: flex; flex-direction: column; gap: 4px">
+              <span style="font-weight: 600; font-size: 15px">{{m.title}}</span>
+              <span style="font-size: 13px; color: #2F4659; line-height: 1.4">{{m.meta}}</span>
+            </span>
+          </button>
+        </sc-for>
+      </section>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-top: 32px; padding: 20px 24px; background: #13283A; color: #fff; border-radius: 16px">
+      <span style="font-size: 15px; line-height: 1.5">{{summary}}</span>
+      <a href="Game.dc.html" style="display: inline-flex; align-items: center; gap: 8px; padding: 14px 24px; border-radius: 10px; background: #FFFFFF; color: #13283A; font-weight: 500; font-family: 'IBM Plex Mono', monospace; letter-spacing: 0.18em; text-transform: uppercase; font-size: 13px; border-radius: 999px; text-decoration: none">Start game <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="#13283A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></a>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":940}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { net: 0, mode: 0, depth: 0 }; }
+  renderVals() {
+    const s = this.state;
+    const opt = (on) => ({ cls: on ? 'opt on' : 'opt', dot: on ? '#0B5E78' : '#6F879A', fill: on ? 'radial-gradient(circle, #0B5E78 45%, transparent 50%)' : 'transparent' });
+    const nets = [
+      { title: 'Hummingbirds & plants, Mexico', meta: 'Web of Life · 8 pollinators · 35 plants · 58 interactions' },
+      { title: '[Second Web of Life network]', meta: '[pollinators] · [plants] · [interactions]' },
+      { title: 'Upload your own', meta: 'CSV matrix: plants as rows, pollinators as columns' }
+    ].map((n, i) => ({ ...n, ...opt(s.net === i), pick: () => this.setState({ net: i }) }));
+    const modes = [
+      { title: 'Play as defender', meta: 'You protect, the AI attacks. The AI can suggest moves.' },
+      { title: 'Watch AI vs AI', meta: 'Both sides search. Good for showing the search tree in class.' },
+      { title: 'Compare strategies', meta: 'Run AI vs random, highest-degree and greedy defenders.' }
+    ].map((m, i) => ({ ...m, ...opt(s.mode === i), pick: () => this.setState({ mode: i }) }));
+    const dl = ['1 move', '2 moves', '3 moves'];
+    const hints = ['Fast. Fine for budgets of 1–2.', 'Slower. Uses alpha-beta pruning.', 'Slowest. Only for small networks.'];
+    const depths = dl.map((label, i) => ({ label, cls: s.depth === i ? 'seg on' : 'seg', pick: () => this.setState({ depth: i }) }));
+    return { nets, modes, depths, depthHint: hints[s.depth],
+      summary: nets[s.net].title + ' · protect 1, attacker removes 1 · ' + modes[s.mode].title };
+  }
+}
+</script>
+</body>
+</html>

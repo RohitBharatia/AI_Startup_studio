@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ecograph – Search tree</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#13283A}a:hover{color:#0B5E78}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;padding:0 18px;border-radius:10px;display:inline-flex;align-items:center;font:600 15px 'IBM Plex Sans',sans-serif}
+</style>
+</helmet>
+<div style="font-family: 'IBM Plex Sans', system-ui, sans-serif; color: #13283A; background: linear-gradient(115deg, #EDF2F5 0%, #C7D6E0 46%, #93ADC0 100%); min-height: 940px">
+  <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 40px; border-bottom: 1px solid rgba(19,40,58,0.12)"><a href="Main.dc.html" style="font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 15px; letter-spacing: 0.42em; text-decoration: none">ECOGRAPH</a><nav style="display: flex; gap: 28px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.2em" aria-label="Main"><a href="Main.dc.html" style="text-decoration: none; padding: 12px 0">SETUP</a><a href="Game.dc.html" style="text-decoration: none; padding: 12px 0">BATTLE</a><a href="Tree.dc.html" style="text-decoration: none; padding: 12px 0; border-bottom: 1px solid #13283A">SEARCH TREE</a><a href="Result.dc.html" style="text-decoration: none; padding: 12px 0">RESULTS</a><a href="Explore.dc.html" style="text-decoration: none; padding: 12px 0">EXPLORE</a></nav><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.2em; color: #2F4659">DATA · WEB OF LIFE</span></header>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 24px; padding: 28px 40px 40px; max-width: 1360px; margin: 0 auto; box-sizing: border-box">
+    <section style="flex: 999 1 720px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+        <div>
+          <p style="margin: 0 0 6px; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #2F4659">Why the AI suggests Cynanthus</p>
+          <h1 style="margin: 0; font: 300 27px/1.2 'IBM Plex Mono', monospace; letter-spacing: 0.1em; text-transform: uppercase">The search tree, step by step</h1>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap">
+          <button class="btn" style="background: #0B5E78; color: #fff" onClick="{{next}}">Next step</button>
+          <button class="btn" style="border: 1.5px solid #13283A" onClick="{{all}}">Show all</button>
+          <button class="btn" style="color: #0B5E78" onClick="{{reset}}">Reset</button>
+        </div>
+      </div>
+
+      <div style="background: rgba(255,255,255,0.36); border: 1px solid rgba(255,255,255,0.75); backdrop-filter: blur(14px); border-radius: 16px; padding: 24px">
+        <div style="display: flex; justify-content: center">
+          <div style="padding: 12px 20px; border-radius: 12px; background: #13283A; color: #fff; text-align: center">
+            <div style="font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.8">You · MAX · pick the best worst case</div>
+            <div style="font: 300 17px/1.2 'IBM Plex Mono', monospace; letter-spacing: 0.1em; text-transform: uppercase; margin-top: 2px">{{rootLabel}}</div>
+          </div>
+        </div>
+        <div style="height: 20px; margin: 0 12.5%; border-left: 2px solid rgba(19,40,58,0.25); border-right: 2px solid rgba(19,40,58,0.25); border-top: 2px solid rgba(19,40,58,0.25); margin-top: 16px"></div>
+        <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+          <sc-for list="{{cols}}" as="c" hint-placeholder-count="4">
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <div style="border-radius: 12px; padding: 12px; border: 2px solid {{c.border}}; background: {{c.bg}}">
+                <div style="font-size: 12px; color: #2F4659">Protect</div>
+                <div style="font-weight: 600; font-style: italic; font-size: 14px">{{c.name}}</div>
+                <div style="font-size: 12px; color: #2F4659; margin-top: 6px">Attacker · MIN</div>
+                <div style="font: 300 15px/1.2 'IBM Plex Mono', monospace; letter-spacing: 0.1em; text-transform: uppercase; color: {{c.valColor}}">{{c.value}}</div>
+              </div>
+              <sc-for list="{{c.leaves}}" as="l" hint-placeholder-count="3">
+                <div style="border-radius: 10px; padding: 10px 12px; border: 1.5px {{l.lineStyle}} {{l.border}}; background: {{l.bg}}; color: {{l.color}}; display: flex; flex-direction: column; gap: 2px">
+                  <span style="font-size: 13px">remove <em>{{l.name}}</em></span>
+                  <span style="font-size: 14px; font-weight: 600">{{l.label}}</span>
+                </div>
+              </sc-for>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+      <p style="margin: 0; font-size: 14px; color: #2B4255; background: rgba(255,255,255,0.36); border: 1px solid rgba(255,255,255,0.75); backdrop-filter: blur(14px); border-radius: 12px; padding: 14px 18px; line-height: 1.5"><strong>Step {{step}} of 6:</strong> {{caption}}</p>
+    </section>
+
+    <aside style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 16px">
+      <section style="background: rgba(255,255,255,0.36); border: 1px solid rgba(255,255,255,0.75); backdrop-filter: blur(14px); border-radius: 16px; padding: 24px">
+        <h2 style="margin: 0 0 12px; font: 500 18px 'IBM Plex Mono', monospace; letter-spacing: 0.08em">How to read this</h2>
+        <ol style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; line-height: 1.5; color: #2B4255">
+          <li>The AI tries every species you could protect (top row).</li>
+          <li>For each one, it assumes the attacker answers with its most damaging move. That is the <strong>MIN</strong> value.</li>
+          <li>It suggests the protection with the best worst case. That is the <strong>MAX</strong> value.</li>
+          <li>Grey boxes were skipped. Once a branch is already worse than the best option found, looking further cannot change the answer (alpha-beta pruning).</li>
+        </ol>
+      </section>
+      <section style="background: rgba(255,255,255,0.36); border: 1px solid rgba(255,255,255,0.75); backdrop-filter: blur(14px); border-radius: 16px; padding: 24px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+        <div><div style="font: 300 23px/1.2 'IBM Plex Mono', monospace; letter-spacing: 0.1em; text-transform: uppercase">{{evaluated}}</div><div style="font-size: 13px; color: #2F4659">end positions evaluated</div></div>
+        <div><div style="font: 300 23px/1.2 'IBM Plex Mono', monospace; letter-spacing: 0.1em; text-transform: uppercase">{{pruned}}</div><div style="font-size: 13px; color: #2F4659">skipped by pruning</div></div>
+        <div style="grid-column: span 2; font-size: 13px; color: #2F4659; line-height: 1.5">Candidates: the attacker's most damaging targets (shortlist of 4). Score: species alive after the extinction cascade.</div>
+      </section>
+    </aside>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":940}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { step: 6 }; }
+  renderVals() {
+    const step = this.state.step;
+    const T = [
+      { name: 'Cynanthus latirostris', leaves: [['Amazilia rutila', 39, 1], ['Chlorostilbon canivetii', 40, 2], ['Eugenes fulgens', 41, 3]], prunedAt: 99, value: 39 },
+      { name: 'Amazilia rutila', leaves: [['Cynanthus latirostris', 36, 4], ['Chlorostilbon canivetii', null, 0], ['Eugenes fulgens', null, 0]], prunedAt: 4, value: 36 },
+      { name: 'Chlorostilbon canivetii', leaves: [['Amazilia rutila', 39, 5], ['Cynanthus latirostris', null, 0], ['Eugenes fulgens', null, 0]], prunedAt: 5, value: 39 },
+      { name: 'Eugenes fulgens', leaves: [['Amazilia rutila', 39, 6], ['Cynanthus latirostris', null, 0], ['Chlorostilbon canivetii', null, 0]], prunedAt: 6, value: 39 }
+    ];
+    const caps = ['Nothing evaluated yet. Press Next step.',
+      'Shield Cynanthus, attacker removes Amazilia: 39 of 43 survive.',
+      'Removing Chlorostilbon instead: 40. Worse for the attacker.',
+      'Eugenes: 41. Worst case for shielding Cynanthus = 39. Best so far.',
+      'Shield Amazilia, attacker removes Cynanthus: 36. Already below 39, so the other answers are skipped.',
+      'Shield Chlorostilbon, attacker removes Amazilia: 39. This branch can no longer beat 39, skip the rest.',
+      'Shield Eugenes, attacker removes Amazilia: 39. Skip the rest. Answer: shield Cynanthus (39 of 43).'];
+    let evaluated = 0, pruned = 0;
+    const cols = T.map((c, ci) => {
+      const done = step >= Math.max(...c.leaves.map((l) => l[2]));
+      const isBest = ci === 0 && step >= 3;
+      const leaves = c.leaves.map((l) => {
+        const [name, v, ord] = l;
+        if (ord && step >= ord) {
+          evaluated++;
+          const cur = step === ord;
+          const worst = done && ord === c.leaves.find((x) => x[1] === c.value)[2];
+          return { name, label: v + ' survive' + (worst ? (ci === 0 ? ' · attacker picks' : ' · enough to prune') : ''), bg: cur ? 'rgba(255,255,255,0.9)' : (worst && isBest ? 'rgba(255,255,255,0.62)' : 'rgba(255,255,255,0.55)'), border: cur ? '#13283A' : (worst ? '#0B5E78' : 'rgba(19,40,58,0.18)'), lineStyle: 'solid', color: '#13283A' };
+        }
+        if (!ord && step >= c.prunedAt) { pruned++; return { name, label: 'skipped', bg: 'rgba(255,255,255,0.4)', border: 'rgba(19,40,58,0.25)', lineStyle: 'dashed', color: '#4A6276' }; }
+        return { name, label: '…', bg: 'rgba(255,255,255,0.55)', border: 'rgba(255,255,255,0.75)', lineStyle: 'dashed', color: '#4A6276' };
+      });
+      const value = !done ? (step >= Math.min(...c.leaves.filter((l) => l[2]).map((l) => l[2])) ? '…' : '?') : (ci === 0 ? '39' : '≤ ' + c.value);
+      return { name: c.name, leaves, value, bg: isBest ? 'rgba(255,255,255,0.62)' : 'rgba(255,255,255,0.55)', border: isBest ? '#0B5E78' : 'rgba(19,40,58,0.18)', valColor: isBest ? '#08465A' : '#13283A' };
+    });
+    return { cols, step, caption: caps[step], evaluated, pruned,
+      rootLabel: step >= 6 ? 'Shield Cynanthus · 39/43' : (step >= 3 ? 'Best so far: 39' : 'Searching…'),
+      next: () => this.setState({ step: Math.min(6, step + 1) }),
+      all: () => this.setState({ step: 6 }),
+      reset: () => this.setState({ step: 0 }) };
+  }
+}
+</script>
+</body>
+</html>
